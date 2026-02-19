@@ -1,0 +1,56 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Personal info (register)
+  fullName   String
+  phone      String?
+  address    String?
+  city       String?
+  state      String?
+  pincode    String?
+
+  // Educational info (register)
+  highestDegree   String?
+  institution     String?
+  graduationYear  String?
+  fieldOfStudy    String?
+
+  preferences UserPreferences?
+}
+
+model UserPreferences {
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Safety radius (km)
+  maxTravelDistanceKm Float @default(5)
+
+  // Safe working time window
+  safeWindowStart String @default("09:00")
+  safeWindowEnd   String @default("15:00")
+
+  // Exact home location only (area/street + city). Stored only when address is detailed enough for accurate distance.
+  homeLatitude  Float?
+  homeLongitude Float?
+  homeAddress   String?
+
+  // Profile for job matching
+  interests      String? // e.g. "teaching, data entry, admin"
+  experienceYears String? // e.g. "0-2", "2-5", "5+"
+
+  updatedAt DateTime @updatedAt
+}
